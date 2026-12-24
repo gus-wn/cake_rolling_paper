@@ -285,6 +285,17 @@ button,input,textarea{font:inherit;color:inherit}
 .postit-big.edit{transform:none}
 .pick.sm{padding:6px}
 .nv-sheet{max-width:560px}
+.shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pick.shape{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px}
+.pick.shape canvas{width:40px;height:40px}
+.pick.shape span{font-size:12px;font-weight:700}
+.pick.shape small{font-size:10px;color:var(--muted)}
+.pick.shape.toolong small{color:var(--danger);font-weight:800}
+.nw-count.over{color:var(--danger);font-weight:800}
+.nw-warn{background:#fff0f2;border:1.5px solid var(--danger);color:var(--danger);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.nw-warn[hidden]{display:none!important}
+.nw-pv-wrap{display:flex;justify-content:center;background:#fffdf8;border:1.5px dashed var(--line);border-radius:12px;padding:10px}
+.nw-preview{width:220px;max-width:100%;height:auto}
 .center-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel);border:2px dashed var(--accent);border-radius:12px;padding:10px 12px}
 .center-bar[hidden]{display:none!important}
 .cb-label{font-weight:800;font-size:13px;color:var(--accent);margin-right:2px}
@@ -1693,11 +1704,41 @@ function renderNoteStart(){
 function noteCenter(){ const {W,H,M,G,COLS}=NB, colW=(W-2*M-G*(COLS-1))/COLS;
   const x=M+colW+G, w=2*colW+G, pw=Math.min(w-30,560), ph=pw*PORTRAIT.H/PORTRAIT.W, top=Math.round(H*0.2);
   return {x,w,pw,ph,top,bottom:top+ph+190,colW}; }
+/* 포스트잇 모양: 저장할 때 x 칸에 번호로 넣어요 (1 네모, 2 하트, 3 별, 4 구름) */
+const SHAPES={1:{id:"rect",ko:"기본 네모",max:600},2:{id:"heart",ko:"하트",max:180,tw:.60,ty:.25,th:.45,min:.95},
+  3:{id:"star",ko:"별",max:120,tw:.48,ty:.37,th:.38,min:1.0},4:{id:"cloud",ko:"구름",max:250,tw:.70,ty:.30,th:.54,min:.8}};
+const shapeOf=m=>SHAPES[m&&m.x]||SHAPES[1];
+const MAX_ASPECT=1.35;   // 모양 포스트잇이 이보다 길쭉해지지 않게 글자를 줄여요
 function noteSize(ctx,msg,fs,colW){
-  ctx.font=`${fs}px ${FN}`; setTight(ctx);
-  const pad=Math.round(fs*0.95), lh=Math.round(fs*1.5), lines=wrapLines(ctx,msg.text||"",colW-pad*2);
-  const h=Math.max(Math.round(colW*0.55),pad+lines.length*lh+Math.round(fs*1.7)+pad);
-  return {lines,h,pad,lh};
+  const sh=shapeOf(msg);
+  if(sh.id==="rect"){
+    ctx.font=`${fs}px ${FN}`; setTight(ctx);
+    const pad=Math.round(fs*0.95), lh=Math.round(fs*1.5), lines=wrapLines(ctx,msg.text||"",colW-pad*2);
+    const h=Math.max(Math.round(colW*0.55),pad+lines.length*lh+Math.round(fs*1.7)+pad);
+    return {lines,h,pad,lh,fs,shape:"rect"};
+  }
+  let f=fs, r;
+  for(;;){ ctx.font=`${f}px ${FN}`; setTight(ctx);
+    const lh=Math.round(f*1.45), nameH=Math.round(f*1.6), lines=wrapLines(ctx,msg.text||"",colW*sh.tw);
+    const h=Math.round(Math.max(colW*sh.min,(lines.length*lh+nameH)/sh.th));
+    r={lines,h,pad:Math.round(f*0.9),lh,fs:f,shape:sh.id,nameH};
+    if(h<=colW*MAX_ASPECT||f<=12) break; f--; }   // 모양이 찌그러지지 않도록 이 포스트잇만 글자를 더 줄여요
+  return r;
+}
+function shapePath(x,l,t,w,h,shape){
+  x.beginPath();
+  if(shape==="heart"){ const cx=l+w/2;
+    x.moveTo(cx,t+h*0.27);
+    x.bezierCurveTo(cx-w*0.04,t+h*0.02,l-w*0.02,t+h*0.0,l,t+h*0.33);
+    x.bezierCurveTo(l+w*0.02,t+h*0.62,cx-w*0.16,t+h*0.8,cx,t+h);
+    x.bezierCurveTo(cx+w*0.16,t+h*0.8,l+w*0.98,t+h*0.62,l+w,t+h*0.33);
+    x.bezierCurveTo(l+w*1.02,t+h*0.0,cx+w*0.04,t+h*0.02,cx,t+h*0.27); x.closePath(); }
+  else if(shape==="star"){ const cx=l+w/2, cy=t+h*0.54, rx=w*0.5, ry=h*0.5, k=0.62;
+    for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?k:1; const px=cx+Math.cos(a)*rx*r, py=cy+Math.sin(a)*ry*r*1.04; i?x.lineTo(px,py):x.moveTo(px,py); } x.closePath(); }
+  else if(shape==="cloud"){
+    const E=(fx,fy,rx,ry)=>{ x.moveTo(l+fx*w+rx*w,t+fy*h); x.ellipse(l+fx*w,t+fy*h,rx*w,ry*h,0,0,Math.PI*2); };
+    E(.5,.66,.48,.30); E(.27,.40,.22,.24); E(.52,.30,.26,.27); E(.76,.42,.21,.22); E(.13,.66,.13,.20); E(.87,.66,.13,.20); }
+  else x.rect(l,t,w,h);
 }
 function layoutNotes(msgs){
   const {W,H,M,G,COLS}=NB, C=noteCenter(), colW=C.colW, ctx=document.createElement("canvas").getContext("2d");
@@ -1707,7 +1748,8 @@ function layoutNotes(msgs){
         if(withCenter&&(c===1||c===2)&&y<C.bottom+G&&y+sz.h>C.top-G) y=Math.max(y,C.bottom+G);
         if(y<by){ by=y; best=c; } }
       if(by+sz.h>H-M) return {ok:false,out};
-      const j=hashNum(m.id); out.push({m,...sz,fs,x:M+best*(colW+G)+((j%9)-4),y:by,w:colW,rot:((j>>3)%5-2)*0.011});
+      const j=hashNum(m.id), maxRot=Math.min(0.022,(G/2-5)/(sz.h/2));   // 길쭉한 포스트잇은 덜 기울여 옆 포스트잇과 겹치지 않게
+      out.push({m,...sz,x:M+best*(colW+G)+((j%9)-4),y:by,w:colW,rot:((j>>3)%5-2)/2*maxRot});
       ys[best]=by+sz.h+G; }
     return {ok:true,out}; };
   for(let fs=27;fs>=13;fs--){ const r=place(fs,msgs,true); if(r.ok) return {fs,pages:[r.out]}; }
@@ -1725,6 +1767,19 @@ function drawPostit(x,n){
   const col=POSTIT[n.m.note]||POSTIT.cream;
   x.save(); x.translate(n.x+n.w/2,n.y+n.h/2); x.rotate(n.rot);
   const w=n.w, h=n.h, l=-w/2, t=-h/2;
+  if(n.shape&&n.shape!=="rect"){ const sh=Object.values(SHAPES).find(z=>z.id===n.shape);
+    shapePath(x,l+6,t+8,w,h,n.shape); x.fillStyle="rgba(70,50,60,.13)"; x.fill();
+    // 바깥 테두리만 보이도록: 테두리를 먼저 굵게 그리고 그 위를 색으로 채워요 (구름 안쪽 선이 안 보이게)
+    const soft=n.shape==="star"?w*0.07:0;
+    shapePath(x,l,t,w,h,n.shape); x.lineJoin="round"; x.lineWidth=soft+4; x.strokeStyle="rgba(80,60,70,.22)"; x.stroke();
+    x.fillStyle=col; x.fill(); if(soft){ x.lineWidth=soft; x.strokeStyle=col; x.stroke(); }
+    const ty=t+h*sh.ty; x.fillStyle="#3b2f35"; x.font=`${n.fs}px ${FN}`; setTight(x); x.textBaseline="alphabetic"; x.textAlign="center";
+    n.lines.forEach((ln,i)=>x.fillText(ln,0,ty+n.lh*(i+1)-n.lh*0.28));
+    const ny=ty+n.lines.length*n.lh+n.nameH*0.78, nm="– "+(n.m.name||"익명");
+    x.font=`bold ${Math.round(n.fs*0.9)}px ${FN}`; x.fillStyle="#6b5560"; x.fillText(nm,0,ny);
+    const s=SPR[n.m.sprite]; if(s){ const sc=Math.max(2,Math.round(n.fs/8)), nw=x.measureText(nm).width; x.imageSmoothingEnabled=false;
+      s.px.forEach(([px,py,c])=>{ x.fillStyle=`rgb(${c})`; x.fillRect(-nw/2-10-s.w*sc+px*sc,ny-s.h*sc+py*sc+2,sc,sc); }); }
+    x.restore(); return; }
   x.fillStyle="rgba(70,50,60,.13)"; x.fillRect(l+6,t+8,w,h);
   x.fillStyle=col; x.fillRect(l,t,w,h);
   const g=x.createLinearGradient(0,t,0,t+26); g.addColorStop(0,"rgba(0,0,0,.06)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(l,t,w,26);
@@ -1924,35 +1979,56 @@ function openNoteView(m){
 }
 function openNoteWriter(){
   closeCompose();
-  const STK=["heart","strawberry","star","flower","cherry","macaron","cookie","candle"], st={note:"cream",sprite:STK[Math.floor(Math.random()*STK.length)]};
+  const STK=["heart","strawberry","star","flower","cherry","macaron","cookie","candle"], st={note:"cream",shape:1,sprite:STK[Math.floor(Math.random()*STK.length)]};
   const ta=el("textarea",{id:"nwtext",class:"pb-input",maxlength:"600",placeholder:`${NOTE.to}에게 하고 싶은 말을 적어 주세요`});
-  const left=el("span",{class:"hint",text:"0 / 600"}); ta.addEventListener("input",()=>left.textContent=`${ta.value.length} / 600`);
+  const left=el("span",{class:"hint nw-count",text:"0 / 600"}), warn=el("div",{class:"nw-warn",hidden:true});
+  const pv=el("canvas",{class:"nw-preview",role:"img","aria-label":"포스트잇 미리보기"});
+  let pvT=0;
+  function refresh(){ const sh=SHAPES[st.shape], n=Array.from(ta.value).length, over=n>sh.max;
+    left.textContent=`${n} / ${sh.max}자`; left.classList.toggle("over",over);
+    warn.hidden=!over; warn.textContent=over?`${sh.ko} 모양에는 ${sh.max}자까지 들어가요. 지금 ${n-sh.max}자가 넘쳐요. 글을 줄이거나 더 긴 글이 들어가는 모양(기본 네모 600자)을 골라 주세요.`:"";
+    shapeBtns.forEach(b=>{ const z=SHAPES[b.dataset.k]; b.classList.toggle("toolong",n>z.max); });
+    clearTimeout(pvT); pvT=setTimeout(drawPreview,120); }
+  function drawPreview(){ const colW=noteCenter().colW, ctx=pv.getContext("2d");
+    const m={id:"preview",text:ta.value.trim()||"여기에 쓴 글이 이렇게 들어가요",name:nameIn.value.trim()||"이름",note:st.note,sprite:st.sprite,x:st.shape};
+    const sz=noteSize(ctx,m,20,colW), sc=Math.min(1,220/(colW+20)), W=colW+20, H=Math.min(sz.h+20,colW*1.9);
+    pv.width=Math.round(W*sc*2); pv.height=Math.round(H*sc*2); ctx.setTransform(sc*2,0,0,sc*2,0,0); ctx.clearRect(0,0,W,H);
+    drawPostit(ctx,{m,...sz,x:10,y:10,w:colW,rot:0}); }
+  ta.addEventListener("input",refresh);
   const nameIn=el("input",{id:"nwname",maxlength:"20",placeholder:"예: 3반 이서준",value:lsGet("lastName")||"",autocomplete:"off"});
+  nameIn.addEventListener("input",()=>{ clearTimeout(pvT); pvT=setTimeout(drawPreview,120); });
+  const shapeBtns=Object.entries(SHAPES).map(([k,z])=>{ const c=el("canvas",{width:56,height:56,"aria-hidden":"true"}), cx=c.getContext("2d");
+      shapePath(cx,6,6,44,44,z.id); cx.fillStyle="#fff1a3"; cx.fill(); cx.strokeStyle="rgba(80,60,70,.45)"; cx.lineWidth=2; cx.stroke();
+      const b=el("button",{type:"button",class:"pick shape","aria-pressed":String(+k===st.shape),onclick:()=>{ st.shape=+k; shapeBtns.forEach(z2=>z2.setAttribute("aria-pressed",String(z2===b))); refresh(); }},
+        c,el("span",{text:z.ko}),el("small",{text:`${z.max}자까지`})); b.dataset.k=k; return b; });
   const sprImg=el("img",{class:"pb-sprite",src:spriteURL(st.sprite,4),alt:""});
   const big=el("div",{class:"postit-big edit",style:`--pi:${POSTIT[st.note]}`},sprImg,ta);
   const sw=Object.keys(POSTIT).map(k=>{ const b=el("button",{type:"button",class:"swatch","aria-label":POSTIT_KO[k]+" 포스트잇","aria-pressed":String(k===st.note),style:`background:${POSTIT[k]}`,
-      onclick:()=>{ st.note=k; big.style.setProperty("--pi",POSTIT[k]); sw.forEach(z=>z.setAttribute("aria-pressed",String(z===b))); }}); return b; });
-  const sprs=STK.map(id=>{ const b=el("button",{type:"button",class:"pick sm","aria-pressed":String(id===st.sprite),onclick:()=>{ st.sprite=id; sprImg.src=spriteURL(id,4); sprs.forEach(z=>z.setAttribute("aria-pressed",String(z===b))); }},el("img",{src:spriteURL(id),alt:SPR[id].ko})); return b; });
+      onclick:()=>{ st.note=k; big.style.setProperty("--pi",POSTIT[k]); sw.forEach(z=>z.setAttribute("aria-pressed",String(z===b))); refresh(); }}); return b; });
+  const sprs=STK.map(id=>{ const b=el("button",{type:"button",class:"pick sm","aria-pressed":String(id===st.sprite),onclick:()=>{ st.sprite=id; sprImg.src=spriteURL(id,4); sprs.forEach(z=>z.setAttribute("aria-pressed",String(z===b))); refresh(); }},el("img",{src:spriteURL(id),alt:SPR[id].ko})); return b; });
   const save=el("button",{class:"btn primary",type:"submit"},"포스트잇 붙이기");
   const form=el("form",{class:"panel sheet",onsubmit:async e=>{ e.preventDefault();
       const text=ta.value.trim(), name=nameIn.value.trim(); if(!text){ ta.focus(); toast("마음을 적어 주세요"); return; }
+      const sh=SHAPES[st.shape]; if(Array.from(text).length>sh.max){ refresh(); toast(`${sh.ko} 모양에는 ${sh.max}자까지 들어가요`); return; }
       save.disabled=true; save.textContent="붙이는 중…";
       try{ const chunks=splitParts(text);
-        const id=await api("addTopping",{cake:NOTE.code,sprite:st.sprite,note:st.note,x:1,y:1,name:name||"익명",text:chunks[0]});
-        for(let i=1;i<chunks.length;i++) await api("addTopping",{cake:NOTE.code,sprite:st.sprite,note:st.note,x:1,y:1,name:name||"익명",text:partTag(id,i)+chunks[i]});
+        const id=await api("addTopping",{cake:NOTE.code,sprite:st.sprite,note:st.note,x:st.shape,y:1,name:name||"익명",text:chunks[0]});
+        for(let i=1;i<chunks.length;i++) await api("addTopping",{cake:NOTE.code,sprite:st.sprite,note:st.note,x:st.shape,y:1,name:name||"익명",text:partTag(id,i)+chunks[i]});
         lsSet("lastName",name); lsSet("nwrote-"+NOTE.code,"1"); closeCompose(); await NOTE.reload(); toast("포스트잇을 붙였어요! 🎉");
         NOTE.ui.board.scrollIntoView({behavior:"smooth",block:"center"}); }
       catch(err){ save.disabled=false; save.textContent="포스트잇 붙이기"; toast(errMsg(err,"붙이지 못했어요. 다시 시도해 주세요")); } }},
     el("div",{class:"row",style:"justify-content:space-between;align-items:flex-start"},
       el("div",{style:"min-width:0;flex:1"},el("div",{class:"pixel-label",text:"Post-it rolling paper"}),el("h2",{text:`${NOTE.to}에게 포스트잇 쓰기`})),
       el("button",{class:"btn small ghost",type:"button","aria-label":"닫기",style:"flex:none",onclick:closeCompose},"✕")),
-    big, el("div",{class:"row",style:"justify-content:flex-end"},left),
+    el("div",{class:"field"},el("label",{text:"포스트잇 모양"}),el("div",{class:"shapes"},shapeBtns)),
+    big, el("div",{class:"row",style:"justify-content:flex-end"},left), warn,
     el("div",{class:"field"},el("label",{for:"nwname",text:"보내는 사람"}),nameIn),
     el("div",{class:"field"},el("label",{text:"포스트잇 색"}),el("div",{class:"swatches"},sw)),
     el("div",{class:"field"},el("label",{text:"작은 스티커"}),el("div",{class:"picks"},sprs)),
+    el("div",{class:"field"},el("label",{text:"롤링페이퍼에 붙을 모습"}),el("div",{class:"nw-pv-wrap"},pv)),
     el("div",{class:"row"},save,el("span",{class:"hint",text:"그림 주위 빈자리에 붙어요."})));
   composeEl=el("div",{class:"overlay",onclick:e=>{ if(e.target===composeEl) closeCompose(); }},form);
-  document.addEventListener("keydown",escClose); document.body.append(composeEl); setTimeout(()=>ta.focus(),60);
+  document.addEventListener("keydown",escClose); document.body.append(composeEl); refresh(); setTimeout(()=>ta.focus(),60);
 }
 async function noteExport(kind){
   const btns=NOTE.ui.exportBtns; btns.forEach(b=>b.disabled=true); toast(kind==="print"?"출력할 종이를 준비하는 중이에요":"파일을 만드는 중이에요");
