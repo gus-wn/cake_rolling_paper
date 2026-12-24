@@ -285,6 +285,9 @@ button,input,textarea{font:inherit;color:inherit}
 .postit-big.edit{transform:none}
 .pick.sm{padding:6px}
 .nv-sheet{max-width:560px}
+.center-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel);border:2px dashed var(--accent);border-radius:12px;padding:10px 12px}
+.center-bar[hidden]{display:none!important}
+.cb-label{font-weight:800;font-size:13px;color:var(--accent);margin-right:2px}
 #print-root{display:none}
 @page{size:257mm 364mm;margin:0}
 @media print{
@@ -1671,7 +1674,7 @@ function renderNoteStart(){
     el("h2",{text:"포스트잇 롤링페이퍼 만들기"}),
     el("div",{class:"field"},el("label",{for:"nto",text:"롤링페이퍼 주인 이름"}),toIn),
     el("div",{class:"field"},el("label",{for:"nmsg",text:"그림 아래에 들어갈 한마디 (선택)"}),msgIn),
-    el("div",{class:"field"},el("label",{text:"가운데 그림 (선택)"}),pe.node),
+    el("div",{class:"field"},el("label",{text:"가운데 사진 (선택 · 나중에 넣어도 돼요)"}),pe.node),
     notice,
     el("div",{class:"row"},go,el("span",{class:"hint",text:"만들면 친구들에게 보낼 링크가 나와요."})));
   let recent=[]; try{ recent=JSON.parse(lsGet("rpNotes")||"[]"); }catch(e){}
@@ -1734,13 +1737,14 @@ function drawPostit(x,n){
   x.fillText("– "+(n.m.name||"익명"),l+w-n.pad,t+h-n.pad*0.75);
   x.restore();
 }
-function drawNoteCenter(x,meta,to,img){
+function drawNoteCenter(x,meta,to,img,hint){
   const C=noteCenter(), cx=C.x+C.w/2;
   if(img){ x.save(); x.globalCompositeOperation="multiply"; x.drawImage(img,cx-C.pw/2,C.top,C.pw,C.ph); x.restore(); }
   else { x.save(); x.setLineDash([14,12]); x.strokeStyle="rgba(120,90,100,.35)"; x.lineWidth=3;
     x.beginPath(); x.ellipse(cx,C.top+C.ph/2,C.pw*0.42,C.ph*0.45,0,0,Math.PI*2); x.stroke(); x.restore();
     ["strawberry","candle","heart","candle","strawberry"].forEach((id,i)=>{ const s=SPR[id], sc=9; x.imageSmoothingEnabled=false;
-      s.px.forEach(([px,py,c])=>{ x.fillStyle=`rgb(${c})`; x.fillRect(cx+(i-2)*95-s.w*sc/2+px*sc,C.top+C.ph/2-s.h*sc/2+py*sc,sc,sc); }); }); }
+      s.px.forEach(([px,py,c])=>{ x.fillStyle=`rgb(${c})`; x.fillRect(cx+(i-2)*95-s.w*sc/2+px*sc,C.top+C.ph/2-s.h*sc/2+py*sc,sc,sc); }); });
+    if(hint){ x.fillStyle="#b08a9a"; x.font=`bold 30px ${FN}`; x.textAlign="center"; x.fillText("눌러서 가운데 사진 넣기",cx,C.top+C.ph/2+110); } }
   const text=(meta&&meta.m)||`${to}에게`;
   x.textAlign="center"; x.textBaseline="alphabetic"; x.fillStyle="#5b3b48";
   let fs=62, lines;
@@ -1755,7 +1759,7 @@ function drawNotePage(c,page,pi,scale,data){
   const {W,H}=NB; c.width=Math.round(W*scale); c.height=Math.round(H*scale);
   const x=c.getContext("2d"); x.setTransform(scale,0,0,scale,0,0);
   drawNotePaper(x,W,H);
-  if(pi===0) drawNoteCenter(x,data.meta,data.to,data.img);
+  if(pi===0) drawNoteCenter(x,data.meta,data.to,data.img,data.hint);
   else { x.fillStyle="#b08a9a"; x.font=`34px ${FT}`; x.textAlign="center"; x.fillText(`${data.to}의 롤링페이퍼 · ${pi+1}`,W/2,NB.M-14); }
   (page||[]).forEach(n=>drawPostit(x,n));
   return c;
@@ -1774,17 +1778,20 @@ function renderNote(code){
   const exportBtns=[B("print","🖨 B4로 출력하기"),B("pdf","B4 PDF 저장"),B("png","이미지 저장")];
   const share=el("section",{class:"panel share owner",hidden:true}), friendEnd=el("div",{class:"make-own",hidden:true});
   const ownerTools=el("section",{class:"panel",hidden:true}), list=el("div",{class:"note-list"});
+  const centerBar=el("div",{class:"center-bar",hidden:true});
   NOTE.ui={head,board,more,count,addBtn,exportBtns,list};
   app.append(
     el("div",{class:"topbar"},el("button",{class:"btn small ghost",type:"button",onclick:()=>location.hash="note"},"← 처음으로"),el("span",{class:"pixel-label",text:"paper "+code})),
     head, share,
+    centerBar,
     el("div",{class:"board-tools"},count,el("span",{class:"hint",text:"포스트잇을 누르면 크게 볼 수 있어요"})),
     el("div",{class:"note-wrap"},board), more,
     el("div",{class:"actions"},addBtn,...exportBtns),
     el("details",{class:"note-details"},el("summary",{text:"포스트잇 글만 모아 보기"}),list),
     ownerTools, friendEnd);
   board.addEventListener("click",e=>{ const r=board.getBoundingClientRect(), k=NB.W/r.width, px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k;
-    const hit=(NOTE.layout?.pages[0]||[]).slice().reverse().find(n=>px>=n.x&&px<=n.x+n.w&&py>=n.y&&py<=n.y+n.h); if(hit) openNoteView(hit.m); });
+    const hit=(NOTE.layout?.pages[0]||[]).slice().reverse().find(n=>px>=n.x&&px<=n.x+n.w&&py>=n.y&&py<=n.y+n.h); if(hit){ openNoteView(hit.m); return; }
+    const C=noteCenter(); if(NOTE.mine&&px>=C.x&&px<=C.x+C.w&&py>=C.top&&py<=C.top+C.ph) openPhotoModal(); });
   let alive=true; S.unsub.push(()=>{ alive=false; app.classList.remove("note-mode"); });
   window.addEventListener("resize",drawBoard);
   S.unsub.push(()=>window.removeEventListener("resize",drawBoard));
@@ -1817,29 +1824,61 @@ function renderNote(code){
   }
   function renderOwnerTools(){
     if(!NOTE.mine) return; ownerTools.hidden=false;
-    const editBox=el("div",{hidden:true});
     const del=el("button",{class:"linkish",type:"button",text:"이 롤링페이퍼 삭제하기",onclick:()=>confirmInline(del,"롤링페이퍼와 포스트잇을 모두 지울까요?",async()=>{
       try{ if(NOTE.meta&&NOTE.meta.a) await api("deleteAlbum",{code:NOTE.meta.a}).catch(()=>{}); await api("deleteCake",{code}); forgetNote(code); toast("롤링페이퍼를 지웠어요"); location.hash="note"; }
       catch(e){ toast(errMsg(e,"지우지 못했어요")); } })});
-    ownerTools.replaceChildren(el("div",{class:"row",style:"justify-content:space-between"},el("h3",{text:"가운데 꾸미기"}),
-      el("button",{class:"btn small",type:"button",onclick:()=>{ editBox.hidden=!editBox.hidden; if(!editBox.hidden&&!editBox.firstChild) buildEdit(editBox); }},"그림·한마디 바꾸기")),
-      editBox, el("div",{class:"danger-zone"},el("span",{class:"hint",text:"내가 만든 롤링페이퍼예요. "}),del));
+    ownerTools.replaceChildren(el("div",{class:"danger-zone"},el("span",{class:"hint",text:"내가 만든 롤링페이퍼예요. "}),del));
   }
-  function buildEdit(box){
-    const msgIn=el("input",{maxlength:"50",value:(NOTE.meta&&NOTE.meta.m)||"",placeholder:"그림 아래 한마디","aria-label":"그림 아래 한마디"});
-    const pe=portraitEditor(), save=el("button",{class:"btn primary",type:"button"},"저장하기");
-    save.addEventListener("click",async()=>{ save.disabled=true; save.textContent="저장하는 중…";
-      try{ let a=(NOTE.meta&&NOTE.meta.a)||"", p=(NOTE.meta&&NOTE.meta.p)||"", oldP=p;
-        if(pe.has()){ if(!(await albumServerReady())) throw {code:"invalid"};
-          if(!a) a=await api("createAlbum",{title:`롤링페이퍼 그림 · ${NOTE.to}`,flavor:"strawberry",cover:false});
-          p=await api("addPhoto",{album:a,data:await blobToBase64(await pe.blob()),w:PORTRAIT.W,h:PORTRAIT.H,time:Date.now()}); }
-        await api("addTopping",{cake:code,sprite:"heart",note:"cream",x:1,y:1,name:"meta",text:META_TAG+JSON.stringify({v:1,a,p,m:msgIn.value.trim()})});
-        for(const id of NOTE.metaIds) await api("deleteTopping",{id}).catch(()=>{});
-        if(oldP&&oldP!==p) api("deletePhoto",{album:a,id:oldP}).catch(()=>{});
-        NOTE.img=null; NOTE.sig=""; await loadMsgs(true); box.hidden=true; box.replaceChildren(); toast("가운데를 바꿨어요");
-      }catch(e){ toast(e&&e.code==="invalid"?"그림을 저장하려면 저장공간을 새 버전으로 바꿔야 해요":errMsg(e,"저장하지 못했어요")); }
-      finally{ save.disabled=false; save.textContent="저장하기"; } });
-    box.append(el("div",{class:"field"},el("label",{text:"그림 아래 한마디"}),msgIn),el("div",{class:"field"},el("label",{text:"새 그림 (바꾸지 않으려면 비워 두세요)"}),pe.node),el("div",{class:"row"},save));
+  function renderCenterBar(){
+    if(!NOTE.mine){ centerBar.hidden=true; return; }
+    const has=!!(NOTE.meta&&NOTE.meta.p);
+    const rm=has?el("button",{class:"btn small ghost",type:"button",onclick:()=>confirmInline(rm,"가운데 사진을 지울까요?",()=>saveCenter({remove:true}))},"🗑 사진 지우기"):null;
+    centerBar.replaceChildren(...[
+      el("span",{class:"cb-label",text:"가운데"}),
+      el("button",{class:has?"btn small":"btn small primary",type:"button",onclick:openPhotoModal},has?"🖼 사진 바꾸기":"🖼 가운데 사진 넣기"),
+      rm,
+      el("button",{class:"btn small ghost",type:"button",onclick:openMsgModal},"✏️ 한마디 바꾸기")].filter(Boolean));
+    centerBar.hidden=false;
+  }
+  // 가운데 저장: 새 그림(blob) 넣기 / 지우기 / 한마디만 바꾸기
+  async function saveCenter({blob=null,remove=false,m}){
+    const cur=NOTE.meta||{}; let a=cur.a||"", p=cur.p||""; const oldP=p;
+    try{
+      if(blob){ if(!(await albumServerReady())) throw {code:"invalid"};
+        if(!a) a=await api("createAlbum",{title:`롤링페이퍼 그림 · ${NOTE.to}`,flavor:"strawberry",cover:false});
+        p=await api("addPhoto",{album:a,data:await blobToBase64(blob),w:PORTRAIT.W,h:PORTRAIT.H,time:Date.now()}); }
+      if(remove) p="";
+      await api("addTopping",{cake:code,sprite:"heart",note:"cream",x:1,y:1,name:"meta",text:META_TAG+JSON.stringify({v:1,a,p,m:m!=null?m:(cur.m||"")})});
+      for(const id of NOTE.metaIds) await api("deleteTopping",{id}).catch(()=>{});
+      if(oldP&&oldP!==p&&a) await api("deletePhoto",{album:a,id:oldP}).catch(()=>{});   // 예전 그림은 드라이브에서도 지워요
+      NOTE.img=null; await NOTE.reload(); closeCompose();
+      toast(remove?"가운데 사진을 지웠어요":blob?"가운데 사진을 넣었어요":"한마디를 바꿨어요");
+      return true;
+    }catch(e){ toast(e&&e.code==="invalid"?"사진을 저장하려면 저장공간(Apps Script)을 버전 4로 바꿔야 해요":errMsg(e,"저장하지 못했어요")); return false; }
+  }
+  function openPhotoModal(){
+    closeCompose();
+    const pe=portraitEditor(), save=el("button",{class:"btn primary",type:"button"},"가운데에 넣기");
+    save.addEventListener("click",async()=>{ if(!pe.has()){ toast("사진을 먼저 골라 주세요"); return; }
+      save.disabled=true; save.textContent="저장하는 중…"; const ok=await saveCenter({blob:await pe.blob()}); if(!ok){ save.disabled=false; save.textContent="가운데에 넣기"; } });
+    const sheet=el("div",{class:"panel sheet"},
+      el("div",{class:"row",style:"justify-content:space-between;align-items:flex-start"},
+        el("div",{style:"min-width:0;flex:1"},el("div",{class:"pixel-label",text:"Center photo"}),el("h2",{text:"가운데 사진 넣기"})),
+        el("button",{class:"btn small ghost",type:"button","aria-label":"닫기",style:"flex:none",onclick:closeCompose},"✕")),
+      pe.node, el("div",{class:"row"},save,el("span",{class:"hint",text:"그림으로 바뀐 것만 저장돼요."})));
+    composeEl=el("div",{class:"overlay",onclick:e=>{ if(e.target===composeEl) closeCompose(); }},sheet);
+    document.addEventListener("keydown",escClose); document.body.append(composeEl);
+  }
+  function openMsgModal(){
+    closeCompose();
+    const inp=el("input",{maxlength:"50",value:(NOTE.meta&&NOTE.meta.m)||"",placeholder:"예: 앞날에 건강과 행복이 함께하길 기원합니다","aria-label":"그림 아래 한마디"});
+    const save=el("button",{class:"btn primary",type:"button"},"저장하기");
+    save.addEventListener("click",async()=>{ save.disabled=true; if(!(await saveCenter({m:inp.value.trim()}))) save.disabled=false; });
+    const sheet=el("div",{class:"panel sheet"},
+      el("div",{class:"row",style:"justify-content:space-between"},el("h2",{text:"그림 아래 한마디"}),el("button",{class:"btn small ghost",type:"button","aria-label":"닫기",onclick:closeCompose},"✕")),
+      el("div",{class:"field"},inp),el("div",{class:"row"},save));
+    composeEl=el("div",{class:"overlay",onclick:e=>{ if(e.target===composeEl) closeCompose(); }},sheet);
+    document.addEventListener("keydown",escClose); document.body.append(composeEl); setTimeout(()=>inp.focus(),50);
   }
   async function loadMsgs(first){
     try{ const raw=await api("listToppings",{cake:code}); if(!alive) return;
@@ -1852,12 +1891,12 @@ function renderNote(code){
       NOTE.meta=meta; NOTE.msgs=msgs;
       if(meta&&meta.p&&(newPortrait||!NOTE.img)){ try{ NOTE.img=await createImageBitmap(base64ToBlob(await api("getPhoto",{album:meta.a,id:meta.p}))); }catch(e){ NOTE.img=null; } }
       if(meta&&!meta.p) NOTE.img=null;
-      NOTE.layout=layoutNotes(msgs); drawBoard(); renderList();
+      NOTE.layout=layoutNotes(msgs); drawBoard(); renderList(); renderCenterBar();
     }catch(e){}
   }
   function drawBoard(){ if(!NOTE.layout) NOTE.layout=layoutNotes(NOTE.msgs);
     const cssW=Math.min(board.parentElement.clientWidth||700,820), scale=Math.min(1,cssW*(window.devicePixelRatio||1)/NB.W);
-    drawNotePage(board,NOTE.layout.pages[0],0,scale,NOTE);
+    drawNotePage(board,NOTE.layout.pages[0],0,scale,{...NOTE,hint:NOTE.mine&&!NOTE.img});
     count.textContent=NOTE.msgs.length?`포스트잇 ${NOTE.msgs.length}장`:"아직 포스트잇이 없어요";
     more.replaceChildren(...NOTE.layout.pages.slice(1).map((pg,i)=>{ const c=el("canvas",{class:"note-board"}); drawNotePage(c,pg,i+1,scale,NOTE);
       c.addEventListener("click",e=>{ const r=c.getBoundingClientRect(), k=NB.W/r.width, px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k;
