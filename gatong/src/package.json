@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "docx": "8.5.0", "jszip": "3.10.1", "xlsx": "0.18.5" }
+}

@@ -190,7 +190,7 @@ button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- chooser ---------- */
-.chooser{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.chooser{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .choice{position:relative;text-align:left;background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:18px 18px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .1s;color:var(--ink)}
 .choice:hover{transform:translateY(-3px)}
 .choice:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
@@ -256,6 +256,9 @@ button,input,textarea{font:inherit;color:inherit}
 .ch-pi{position:absolute;width:44px;height:38px;transform:rotate(var(--r));box-shadow:2px 3px 0 rgba(74,54,64,.15)}
 .ch-pi:nth-of-type(1){left:10%;top:12%}.ch-pi:nth-of-type(2){left:24%;bottom:10%}.ch-pi:nth-of-type(3){right:12%;top:10%}
 .ch-pi:nth-of-type(4){right:24%;bottom:12%}.ch-pi:nth-of-type(5){left:6%;top:52%}.ch-pi:nth-of-type(6){right:6%;top:48%}
+.ch-letter{width:96px;height:122px;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:12px 11px;position:relative;transform:rotate(-4deg);box-shadow:3px 4px 0 rgba(74,54,64,.15);display:flex;flex-direction:column;gap:9px;color:#4a3640}
+.ch-letter b{font-size:13px;text-align:center;white-space:nowrap}.ch-letter i{height:4px;border-radius:2px;background:#d9ecfd}.ch-letter i:last-of-type{width:60%}
+.ch-letter img{position:absolute;right:-12px;bottom:-10px;width:34px;image-rendering:pixelated}
 .note-mode{--f-body:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;--f-display:var(--f-body);--f-hand:var(--f-body);letter-spacing:-0.02em;font-family:var(--f-body)}
 .pe{display:flex;flex-direction:column;gap:10px}
 .pe-canvas{width:min(260px,70%);height:auto;align-self:center;border:2px solid var(--line);border-radius:12px;background:#fffdf8;max-width:100%}
@@ -975,7 +978,13 @@ function renderChooser(){
           ["cream","berry","mint","sky","lav","cream"].map((c,i)=>el("i",{class:"ch-pi",style:`background:${POSTIT[c]};--r:${[-6,4,-3,7,-5,3][i]}deg`}))),
         el("h2",{text:"포스트잇 롤링페이퍼"}),
         el("p",{text:"가운데 색연필 그림 주위로 친구들이 포스트잇을 붙여요. 한 장에 모아 B4로 출력할 수 있어요."}),
-        el("span",{class:"choice-go",text:"포스트잇 롤링페이퍼 만들기 →"}))));
+        el("span",{class:"choice-go",text:"포스트잇 롤링페이퍼 만들기 →"})),
+      el("button",{class:"choice",type:"button",onclick:()=>location.href="gatong/"},
+        el("span",{class:"choice-num",text:"4"}),
+        el("div",{class:"ch-art letter"},el("div",{class:"ch-letter"},el("b",{text:"가정통신문"}),el("i"),el("i"),el("i"),el("img",{src:spriteURL("flower",3),alt:""}))),
+        el("h2",{text:"가정통신문 (교사용)"}),
+        el("p",{text:"출결·행발·복장지도 표를 넣으면 학생별 가통을, 직접 쓰면 안전지도가 담긴 전체 가통을 워드로 만들어요."}),
+        el("span",{class:"choice-go",text:"가정통신문 만들기 →"}))));
 }
 
 /* ===================== 사진첩 ===================== */

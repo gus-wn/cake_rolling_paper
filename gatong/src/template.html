@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>우리 반 가정통신문</title>
+<style>
+@font-face{font-family:Kkubulim;src:url(data:font/woff2;base64,/*FONT*/) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#33414d;--sub:#66747f;--line:#cfd9e0;--blue:#dcecf7;--blue2:#2f6f9f;--pink:#fbe3e6;--mint:#dff2ea;--yel:#fdf3cf;--red:#a63d40}
+body{margin:0;color:var(--ink);font:15px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;letter-spacing:-.04em;background:#fbfcfd linear-gradient(#e9eff3 1px,transparent 1px) 0 0/22px 22px;background-image:linear-gradient(#e9eff3 1px,transparent 1px),linear-gradient(90deg,#e9eff3 1px,transparent 1px)}
+h1,h2,h3{font-family:Kkubulim,"Malgun Gothic",sans-serif;font-weight:400;letter-spacing:0;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:38px;line-height:1.2}
+header p{margin:4px 0 0;color:var(--sub)}
+.back{display:inline-flex;align-items:center;min-height:36px;color:var(--blue2);text-decoration:none;font-size:14px}.back:hover{text-decoration:underline}
+.tabs{display:flex;gap:6px}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;min-height:40px}
+button:hover{border-color:var(--blue2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue2)}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.box h2{font-size:23px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--sub);flex:1 1 110px;min-width:0}
+label.f>*{color:var(--ink);font-size:15px}
+input,select,textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--blue2)}
+textarea{resize:vertical;line-height:1.55}
+.file{border:1px dashed #a9bac6;border-radius:10px;padding:12px 14px;margin-top:10px}
+.file.over{background:var(--blue)}
+.file.ok{border-style:solid}
+.file h3{font:700 15px/1.5 inherit;font-family:inherit;letter-spacing:-.04em}
+#e-name{font:700 19px/1.4 "Malgun Gothic","맑은 고딕","Noto Sans CJK KR",sans-serif}
+#f-att h3{box-shadow:inset 0 -8px var(--blue);display:inline-block}#f-beh h3{box-shadow:inset 0 -8px var(--mint);display:inline-block}#f-dress h3{box-shadow:inset 0 -8px var(--pink);display:inline-block}
+.file .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.small{font-size:13px;color:var(--sub)}
+.err{color:var(--red)}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:40px;background:#fff;cursor:pointer;white-space:nowrap}
+.pick:hover,.pick:focus-within{border-color:var(--blue2)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+details{margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--blue2)}
+details .row{margin-top:8px}
+.warn{background:var(--yel);border-radius:8px;padding:9px 12px;margin:10px 0 0;font-size:14px}
+.studs{display:flex;flex-wrap:wrap;gap:6px;max-height:230px;overflow:auto;padding:2px}
+.studs button{padding:5px 10px;min-height:36px;font-size:14px}
+.studs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue2)}
+.studs button.chk::after{content:"확인";margin-left:6px;font-size:11px;background:var(--yel);padding:1px 5px;border-radius:4px}
+.edit label.f{margin-top:10px}
+.orig{white-space:pre-wrap;background:#f5f8fa;border-radius:8px;padding:10px 12px;font-size:13.5px;max-height:180px;overflow:auto}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.side{position:sticky;top:14px}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #33414d14;padding:44px 42px;min-height:620px;font-size:14.5px;line-height:1.75;overflow-wrap:anywhere}
+.paper .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);border-bottom:1px solid var(--ink);padding-bottom:6px}
+.paper .tt{font-size:23px;font-weight:700;text-align:center;margin:20px 0 18px;line-height:1.4}
+.paper h4{font-size:15.5px;margin:18px 0 5px;padding-left:9px;border-left:4px solid #9cc6e2}
+.paper p{margin:0 0 7px;white-space:pre-wrap}
+.paper table{border-collapse:collapse;width:100%;margin:6px 0 9px;font-size:13.5px}
+.paper td,.paper th{border:1px solid #aebbc4;padding:5px;text-align:center}.paper th{background:#eef5fa}
+.paper .sig{text-align:right;margin-top:24px;font-weight:700}
+.paper .cut{border-top:1px dashed #83919b;margin-top:26px;padding-top:12px}
+.safe{border-top:1px solid var(--line);padding:10px 0}
+.safe label{display:flex;gap:9px;align-items:center;font-weight:700}
+.safe textarea{margin-top:7px}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.paper{padding:28px 20px;min-height:0}h1{font-size:31px}input,select,textarea{font-size:16px}}
+</style></head><body><div class="wrap">
+<a class="back" href="../">← 처음으로</a>
+<header><div><h1>우리 반 가정통신문</h1><p>올린 파일은 이 브라우저 안에서만 읽고, 새로고침하면 학생 자료는 사라집니다.</p></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-ind" aria-selected="true" aria-controls="ind">개인가통</button><button role="tab" id="t-all" aria-selected="false" aria-controls="all">전체가통</button></div></header>
+
+<div class="box"><h2>기본 정보</h2><div class="row">
+<label class="f">학교<input data-c="school" placeholder="○○고등학교"></label>
+<label class="f" style="flex:0 1 80px">학년<input data-c="g" inputmode="numeric"></label>
+<label class="f" style="flex:0 1 80px">반<input data-c="b" inputmode="numeric"></label>
+<label class="f">담임 이름<input data-c="teacher"></label>
+<label class="f" style="flex:0 1 90px">학기<input data-c="term"></label>
+<label class="f">날짜<input data-c="date"></label></div></div>
+
+<main id="ind" role="tabpanel" aria-labelledby="t-ind" class="grid"><div>
+ <section class="box"><h2>파일 3개 올리기</h2>
+  <p class="small" style="margin:0">엑셀·CSV·docx·hwpx를 읽습니다. hwp와 PDF는 표를 복사해 붙여넣어 주세요.</p>
+  <div id="files"></div>
+  <div style="margin-top:12px"><button id="sample">가상 학생으로 먼저 보기</button></div>
+  <div id="warns" aria-live="polite"></div></section>
+ <section class="box"><h2>기준과 문구</h2>
+  <div class="row"><label class="f">지각 '적음' (이하)<input type="number" min="1" data-c="lateFew"></label><label class="f">지각 '많음' (이상)<input type="number" min="2" data-c="lateMany"></label><label class="f">복장 '많음' (이상)<input type="number" min="2" data-c="dressMany"></label></div>
+  <p class="small" id="range" style="margin:8px 0 0"></p>
+  <div class="row" style="margin-top:8px"><label class="f">행발 정리 방식<select data-c="behMode"><option value="trait">장점만 골라 '덧붙여…' 문장으로</option><option value="quote">핵심 문장 1개 그대로 (학년도가 끝난 뒤에만)</option></select></label></div>
+  <details><summary>문구 고치기</summary><div id="phr"></div></details>
+  <details><summary>인사말·맺음말·확인란</summary>
+   <label class="f" style="margin-top:8px">제목<input data-c="indTitle"></label>
+   <label class="f" style="margin-top:8px">출결 첫 문장<input data-c="attHead"></label>
+   <label class="f" style="margin-top:8px">인사말<textarea rows="3" data-c="indHello"></textarea></label>
+   <label class="f" style="margin-top:8px">맺음말<textarea rows="2" data-c="indBye"></textarea></label>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-c="sign">보호자 확인 서명란 넣기</label>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-c="table">미인정 출결 표 넣기</label></details>
+ </section></div>
+ <div>
+ <section class="box" id="empty"><h2>학생별 가통</h2><p style="margin:0">파일을 올리면 학생 명단과 미리보기가 여기에 나옵니다.</p></section>
+ <div id="work" hidden>
+ <section class="box"><h2>학생별 가통</h2><div class="act"><button class="main" id="w-all">전체 학생 워드 1개</button><button id="w-zip">학생별 워드 묶음(zip)</button><button id="w-one">이 학생만 워드</button><button id="w-copy">이 학생 문구 복사</button></div>
+  <div class="studs" id="studs"></div></section>
+ <section class="box edit"><h2 id="e-name"></h2><div id="e-warn"></div>
+  <label class="f">출결 문구<textarea rows="3" data-e="att"></textarea></label>
+  <label class="f">복장지도 문구<textarea rows="2" data-e="dress"></textarea></label>
+  <p class="small" id="e-dates" style="margin:4px 0 0"></p>
+  <label class="f">학교생활 문구<textarea rows="3" data-e="beh"></textarea></label>
+  <details id="e-origbox"><summary>행발 원문 보기 (가통에는 들어가지 않음)</summary><div class="orig" id="e-orig"></div></details>
+  <label class="f">담임 한마디 (선택)<textarea rows="2" data-e="note"></textarea></label>
+  <button id="e-reset" style="margin-top:10px">자동 문구로 되돌리기</button></section>
+ <article class="paper" id="p-ind" aria-label="개인가통 미리보기"></article></div></div></main>
+
+<main id="all" role="tabpanel" aria-labelledby="t-all" class="grid" hidden><div>
+ <section class="box"><h2>내용 입력</h2>
+  <label class="f">제목<input data-c="allTitle"></label>
+  <label class="f" style="margin-top:10px">내용<textarea rows="12" data-c="allBody" placeholder="학부모님께 전할 내용을 입력하세요."></textarea></label>
+  <label class="f" style="margin-top:10px">맺음말<textarea rows="2" data-c="allBye"></textarea></label></section>
+ <section class="box"><h2>안전지도</h2><p class="small" style="margin:0 0 8px">넣을 항목을 고르고 문구를 고칠 수 있어요.</p><div id="safes"></div></section></div>
+ <div class="side"><div class="act"><button class="main" id="w-whole">워드로 저장</button></div><article class="paper" id="p-all" aria-label="전체가통 미리보기"></article></div></main>
+</div>
+<script>/*XLSX*/</script><script>/*JSZIP*/</script><script>/*DOCX*/</script><script>/*CORE*/</script><script>/*APP*/</script></body></html>
