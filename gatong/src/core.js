@@ -74,10 +74,11 @@ const Core = (() => {
       throw new Error((ext === 'hwp' ? '한글(.hwp)' : 'PDF') + ' 파일은 바로 읽을 수 없어요. 엑셀이나 .hwpx로 저장해 올리거나, 표를 복사해 "표 붙여넣기"에 넣어 주세요.');
     if (ext === 'docx' || ext === 'hwpx') return zipTables(buf, ext);
     if (['csv', 'tsv', 'txt'].includes(ext)) return parseDelimited(decodeText(buf));
-    if (!['xlsx', 'xls', 'xlsm'].includes(ext)) throw new Error('엑셀(.xlsx, .xls), CSV, .docx, .hwpx 파일을 올려 주세요.');
+    if (!['xlsx', 'xls', 'xlsm', 'cell'].includes(ext)) throw new Error('엑셀(.xlsx, .xls), 한셀(.cell), CSV, .docx, .hwpx 파일을 올려 주세요.');
+    if (ext === 'cell' && new Uint8Array(buf)[0] !== 0x50) throw new Error('예전 형식의 한셀 파일이라 읽을 수 없어요. 한셀에서 .xlsx로 다시 저장해 올려 주세요.');
     let wb;
     try { wb = XLSX.read(buf, { type: 'array' }); }
-    catch (e) { throw new Error(/password|encrypt/i.test(e.message) ? '암호가 걸린 파일이에요. 엑셀에서 암호를 풀고 다시 올려 주세요.' : '파일을 열 수 없어요. 엑셀에서 .xlsx로 다시 저장해 올려 주세요.'); }
+    catch (e) { throw new Error(/password|encrypt/i.test(e.message) ? '암호가 걸린 파일이에요. 엑셀에서 암호를 풀고 다시 올려 주세요.' : (ext === 'cell' ? '이 한셀 파일은 열 수 없어요. 한셀' : '파일을 열 수 없어요. 엑셀') + '에서 .xlsx로 다시 저장해 올려 주세요.'); }
     return wb.SheetNames.map(n => ({ name: n, rows: sheetToRows(wb.Sheets[n]) }));
   }
 
@@ -332,7 +333,7 @@ const Core = (() => {
     [/몰입|집중/, '집중력을 갖고 몰두하', '집중력을 갖고 몰두하는'],
     [/끈기|인내|포기하지 않|끝까지/, '어려운 일도 끝까지 해내', '어려운 일도 끝까지 해내는'],
   ];
-  const IDIOM = /(아끼지|마다하지|잃지|포기하지|게을리하지|서슴지|주저하지) ?않|빠짐없이|변함없이|끊임없이|거리낌 ?없이|스스럼 ?없이|어김없이|나무랄 데 ?없/g;
+  const IDIOM = /(주저함|망설임|거침|변함)이 ?없|(반복하지|아끼지|마다하지|잃지|포기하지|게을리하지|서슴지|주저하지) ?않|빠짐없이|변함없이|끊임없이|거리낌 ?없이|스스럼 ?없이|어김없이|나무랄 데 ?없/g;
   const NEG = /(?<!인원이 )부족|아쉬|아쉽|미흡|소홀(?!히 하지)|필요(?!한 일)|못하|못함|약한 편|없음|없고|없는|않음|잦|부담을|휴대전화/;
   const COND = /다면(?=[\s,])/; // '~해 간다면 성장할 것' 은 에둘러 쓴 보완 표현이라 문장째 뺌
   // 행발에 나온 활동 이름만 뽑아 둘째 문장을 만듦

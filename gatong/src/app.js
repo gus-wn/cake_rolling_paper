@@ -46,7 +46,7 @@ const FILES = {
 const st = { att: null, beh: null, dress: null };
 let studs = [], edits = {}, cur = null;
 $('#files').innerHTML = Object.entries(FILES).map(([k, f]) => `<div class="file" id="f-${k}"><div class="top"><div><h3>${f.t}</h3><div class="small" data-s>${f.d}</div></div>
- <span class="pick"><span>파일 선택</span><input type="file" aria-label="${f.t} 파일 선택" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.docx,.hwpx,.hwp,.pdf"></span></div><div data-m></div>
+ <span class="pick"><span>파일 선택</span><input type="file" aria-label="${f.t} 파일 선택" accept=".xlsx,.xls,.xlsm,.cell,.csv,.tsv,.docx,.hwpx,.hwp,.pdf"></span></div><div data-m></div>
  <details><summary>표 붙여넣기</summary><textarea rows="3" aria-label="${f.t} 표 붙여넣기" placeholder="머리글(번호, 이름…)까지 함께 복사해 붙여넣으세요."></textarea><button data-paste style="margin-top:6px">붙여넣은 표 읽기</button></details></div>`).join('');
 const status = (k, msg, err) => { const e = $(`#f-${k} [data-s]`); e.textContent = msg; e.classList.toggle('err', !!err); };
 const head = (k, rows) => Core.analyze(rows) || (k !== 'att' ? Core.analyzeNoHead(rows) : null);
