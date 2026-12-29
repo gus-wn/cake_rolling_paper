@@ -55,7 +55,7 @@ details .row{margin-top:8px}
 .orig{white-space:pre-wrap;background:#f5f8fa;border-radius:8px;padding:10px 12px;font-size:13.5px;max-height:180px;overflow:auto}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .side{position:sticky;top:14px}
-.paper{background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #33414d14;padding:44px 42px;min-height:620px;font-size:14.5px;line-height:1.75;overflow-wrap:anywhere}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #33414d14;padding:44px 42px;min-height:620px;font-size:14.5px;line-height:1.75;overflow-wrap:anywhere;word-break:keep-all}
 .paper .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);border-bottom:1px solid var(--ink);padding-bottom:6px}
 .paper .tt{font-size:23px;font-weight:700;text-align:center;margin:20px 0 18px;line-height:1.4}
 .paper h4{font-size:15.5px;margin:18px 0 5px;padding-left:9px;border-left:4px solid #9cc6e2}
@@ -119,9 +119,9 @@ details .row{margin-top:8px}
 <main id="all" role="tabpanel" aria-labelledby="t-all" class="grid" hidden><div>
  <section class="box"><h2>내용 입력</h2>
   <label class="f">제목<input data-c="allTitle"></label>
-  <label class="f" style="margin-top:10px">내용<textarea rows="12" data-c="allBody" placeholder="학부모님께 전할 내용을 입력하세요."></textarea></label>
-  <label class="f" style="margin-top:10px">맺음말<textarea rows="2" data-c="allBye"></textarea></label></section>
- <section class="box"><h2>안전지도</h2><p class="small" style="margin:0 0 8px">넣을 항목을 고르고 문구를 고칠 수 있어요.</p><div id="safes"></div></section></div>
- <div class="side"><div class="act"><button class="main" id="w-whole">워드로 저장</button></div><article class="paper" id="p-all" aria-label="전체가통 미리보기"></article></div></main>
+  <label class="f" style="margin-top:10px">내용<textarea rows="8" data-c="allBody" placeholder="안전지도 앞에 넣을 내용을 쓰세요. 비워 두면 안전지도부터 시작해요."></textarea></label>
+  <label class="f" style="margin-top:10px">맺음말 (선택)<textarea rows="2" data-c="allBye"></textarea></label></section>
+ <section class="box"><h2>안전지도</h2><p class="small" style="margin:0 0 8px">넣을 항목을 고르고 문구를 고칠 수 있어요.</p><label class="f" style="margin-bottom:10px">첫 문장<input data-c="safeHead"></label><div id="safes"></div></section></div>
+ <div class="side"><div class="act"><button class="main" id="w-whole">워드로 저장</button><button id="w-copyall">문구 복사</button></div><article class="paper" id="p-all" aria-label="전체가통 미리보기"></article></div></main>
 </div>
 <script>/*XLSX*/</script><script>/*JSZIP*/</script><script>/*DOCX*/</script><script>/*CORE*/</script><script>/*APP*/</script></body></html>

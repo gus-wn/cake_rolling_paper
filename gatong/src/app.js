@@ -1,15 +1,16 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// [이름, 제목, 문구(한 줄에 한 문장), 묶음] — 묶음이 같으면 한 문단으로 이어 씀
 const SAFES = [
-  ['traffic', '교통안전', '횡단보도를 건널 때와 걸을 때 휴대전화를 보지 않습니다. 전동킥보드는 원동기면허 이상이 있어야 탈 수 있으며, 안전모를 쓰고 한 대에 한 명만 탑니다.'],
-  ['winter', '겨울철 안전', '빙판길에서는 주머니에 손을 넣지 않고 천천히 걷습니다. 난방기구는 자리를 비울 때 반드시 끄고, 얼어붙은 강이나 저수지에는 들어가지 않습니다.'],
-  ['water', '물놀이 안전', '안전요원이 있는 곳에서만 물놀이를 하고, 준비운동과 구명조끼 착용을 지킵니다. 물에 빠진 사람을 보면 직접 뛰어들지 말고 119에 신고합니다.'],
-  ['violence', '학교폭력 예방', '단체 대화방의 험담, 따돌림, 장난을 가장한 괴롭힘도 학교폭력입니다. 피해를 겪거나 보았을 때는 담임교사나 117로 알립니다.'],
-  ['digital', '디지털 성범죄·사이버 안전', '다른 사람의 사진을 동의 없이 합성하거나 퍼뜨리는 행위는 범죄입니다. 모르는 사람에게 개인정보나 사진을 보내지 않고, 피해가 생기면 바로 보호자와 학교에 알립니다.'],
-  ['gamble', '사이버 도박 예방', '온라인 도박은 소액이나 게임 형태라도 불법입니다. 돈거래가 갑자기 늘었는지 살펴봐 주시고, 도움이 필요하면 1336에서 상담받을 수 있습니다.'],
-  ['drug', '약물·음주·흡연 예방', '출처를 모르는 음료나 약은 먹지 않고, 처방약을 다른 사람과 나누지 않습니다. 술과 담배, 전자담배도 하지 않도록 가정에서 함께 지도해 주세요.'],
-  ['work', '아르바이트 안전', '아르바이트를 할 때는 보호자 동의를 받고 근로계약서를 꼭 작성합니다. 임금이나 근로 조건에 문제가 있으면 1350에서 상담받을 수 있습니다.'],
-  ['mind', '마음 건강', '평소와 다른 모습이 보이면 먼저 차분히 이야기를 들어 주세요. 청소년상담전화 1388과 자살예방상담전화 109는 24시간 이용할 수 있습니다.'],
+  ['winter', '겨울철 안전', '빙판길에서는 주머니에 손을 넣지 않고, 보폭을 줄여 천천히 걷도록 지도해 주세요.\n전기장판, 난로 등 난방기구는 자리를 비울 때 반드시 전원을 끄고 플러그를 뽑도록 해 주세요.\n결빙된 강, 하천, 저수지 등은 얼음 두께를 예측하기 어렵고 매우 위험하므로 절대 출입하지 않도록 주의시켜 주세요.'],
+  ['water', '물놀이 안전', '물놀이는 안전요원이 있는 곳에서만 하고, 준비운동과 구명조끼 착용을 꼭 지키도록 지도해 주세요.\n물에 빠진 사람을 보면 직접 뛰어들지 말고 119에 신고하도록 알려 주세요.'],
+  ['traffic', '교통안전', '횡단보도를 건널 때나 걸을 때는 휴대전화를 보지 않도록 지도해 주세요.\n전동킥보드는 원동기면허 이상이 있어야 탈 수 있으며, 안전모를 쓰고 한 대에 한 명만 타도록 해 주세요.'],
+  ['violence', '학교폭력 예방', '단체 대화방 내 험담, 따돌림, 장난을 가장한 지속적인 괴롭힘도 명백한 학교폭력입니다.\n학생이 피해를 겪거나 목격했을 때는 혼자 고민하지 않고 담임교사 또는 학교폭력 신고전화(117)로 즉시 알릴 수 있도록 안내해 주세요.', 'v'],
+  ['digital', '디지털 성범죄·사이버 안전', '또한, 타인의 사진을 동의 없이 합성(딥페이크 등)하거나 유포하는 행위는 중대한 범죄입니다.\n온라인에서 모르는 사람에게 개인정보나 사진을 보내지 않도록 지도해 주시고, 피해가 발생하면 즉시 보호자와 학교에 알릴 수 있도록 도와주세요.', 'v'],
+  ['gamble', '사이버 도박 예방', '온라인 도박은 소액이나 게임 형태라도 불법입니다.\n돈거래가 갑자기 늘지 않았는지 살펴봐 주시고, 도움이 필요하면 도박 문제 상담전화(1336)를 이용해 주세요.'],
+  ['drug', '약물·음주·흡연 예방', '출처를 모르는 음료나 약은 먹지 않고, 처방받은 약을 다른 사람과 나누지 않도록 지도해 주세요.\n술과 담배, 전자담배도 하지 않도록 가정에서 함께 살펴 주세요.'],
+  ['work', '아르바이트 안전', '아르바이트를 할 때는 보호자의 동의를 받고 근로계약서를 꼭 작성하도록 지도해 주세요.\n임금이나 근로 조건에 문제가 생기면 고용노동부 상담전화(1350)에서 도움을 받을 수 있습니다.'],
+  ['mind', '마음 건강', '방학 중 자녀의 표정이나 말투, 생활 습관 등 평소와 다른 모습이 보인다면 먼저 차분히 이야기를 들어 주시고 공감해 주세요.\n전문가의 도움이 필요할 경우 24시간 운영되는 청소년상담전화(1388) 또는 자살예방상담전화(109)를 통해 언제든 상담받으실 수 있습니다.'],
 ];
 const now = new Date();
 const DEF = {
@@ -28,14 +29,16 @@ const DEF = {
   indHello: '', attHead: '{학기} 출결 현황을 안내해 드립니다.', table: false,
   term: [2, 3, 4, 5, 6].includes(now.getMonth()) ? '1학기' : '2학기',
   indBye: '',
-  allTitle: '학급 가정통신문', allBody: '', allBye: '안전하고 건강하게 지낼 수 있도록 가정에서도 함께 살펴 주시기 바랍니다. 감사합니다.',
-  safe: Object.fromEntries(SAFES.map(s => [s[0], { on: ['traffic', 'violence', 'digital', 'mind'].includes(s[0]) || (s[0] === 'winter' && [11, 0, 1].includes(now.getMonth())) || (s[0] === 'water' && [5, 6, 7].includes(now.getMonth())), t: s[2] }])),
+  allTitle: '학급 가정통신문', allBody: '', safeHead: '안전지도 안내드립니다.', allBye: '', safeV: 2,
+  safe: Object.fromEntries(SAFES.map(s => [s[0], { on: ['violence', 'digital', 'mind'].includes(s[0]) || (s[0] === 'winter' && [11, 0, 1].includes(now.getMonth())) || (s[0] === 'water' && [5, 6, 7].includes(now.getMonth())), t: s[2] }])),
 };
 const KEY = 'gatong-settings-v2';
 let cfg = structuredClone(DEF);
 try { let o = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (!o) { const old = JSON.parse(localStorage.getItem('gatong-settings-v1') || '{}'); o = {}; ['school', 'g', 'b', 'teacher', 'lateFew', 'lateMany', 'dressMany', 'behMode', 'sign', 'allTitle', 'allBody', 'allBye', 'safe'].forEach(k => { if (k in old) o[k] = old[k]; }); } // 예전 문구는 새 말투로 바꿈
-  delete o.date; delete o.term; cfg = { ...cfg, ...o, late: { ...cfg.late, ...o.late }, dress: { ...cfg.dress, ...o.dress }, safe: { ...cfg.safe, ...o.safe } }; } catch (e) {}
+  delete o.date; delete o.term;
+  if (o.safeV !== 2) { delete o.safe; delete o.allBye; o.safeV = 2; } // 안전지도 문구를 새 글로 바꿈
+  cfg = { ...cfg, ...o, late: { ...cfg.late, ...o.late }, dress: { ...cfg.dress, ...o.dress }, safe: { ...cfg.safe, ...o.safe } }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }; // 설정만 저장. 학생 자료는 저장하지 않음
 
 /* ---------- 파일 카드 ---------- */
@@ -137,13 +140,19 @@ function docInd(s) {
   if (cfg.sign) d.push({ cut: `위 내용을 확인하였습니다.\n${who(s)}    보호자 성명:                    (서명)` });
   return d;
 }
+// 전체가통 본문: 직접 쓴 내용 → 안전지도 문단들 → 맺음말
+function allParts() {
+  const out = [cfg.allBody], groups = [];
+  SAFES.forEach(([k, , , g]) => {
+    const t = cfg.safe[k].t.trim(); if (!cfg.safe[k].on || !t) return;
+    const last = groups[groups.length - 1];
+    if (g && last && last.g === g) last.t += '\n' + t; else groups.push({ g, t: t.replace(/^또한,?\s*/, '') });
+  });
+  if (groups.length) { groups[0].t = [cfg.safeHead.trim(), groups[0].t].filter(Boolean).join('\n'); out.push(...groups.map(x => x.t)); }
+  return [...out, cfg.allBye].map(x => x.trim()).filter(Boolean);
+}
 function docAll() {
-  const d = [{ meta: [klass(), cfg.date] }, { title: cfg.allTitle }];
-  if (cfg.allBody.trim()) d.push({ p: cfg.allBody });
-  const on = SAFES.filter(x => cfg.safe[x[0]].on && cfg.safe[x[0]].t.trim());
-  if (on.length) { d.push({ h: '안전지도' }); on.forEach((x, i) => d.push({ p: cfg.safe[x[0]].t, lead: `${i + 1}. ${x[1]}` })); }
-  d.push({ p: cfg.allBye, gap: 1 }, { sig: sig() });
-  return d;
+  return [{ meta: [klass(), cfg.date] }, { title: cfg.allTitle }, ...allParts().map((p, i) => ({ p, gap: i > 0 })), { sig: sig() }];
 }
 const html = d => d.map(x => x.meta ? `<div class="meta"><span>${esc(x.meta[0])}</span><span>${esc(x.meta[1])}</span></div>` : x.title !== undefined ? `<div class="tt">${esc(x.title)}</div>` : x.h ? `<h4>${esc(x.h)}</h4>` :
   x.table ? `<table>${x.table.map((r, i) => `<tr>${r.map((c, j) => i && j ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>` : x.sig !== undefined ? `<div class="sig">${esc(x.sig)}</div>` : x.cut ? `<p class="cut">${esc(x.cut)}</p>` :
@@ -186,7 +195,7 @@ $$('[data-c]').forEach(i => {
 const PH = [['late', 'zero', '지각 없음'], ['late', 'few', '지각 적음'], ['late', 'mid', '지각 적당'], ['late', 'many', '지각 많음'], ['dress', 'zero', '복장지도 없음'], ['dress', 'few', '복장지도 있음'], ['dress', 'many', '복장지도 많음']];
 $('#phr').innerHTML = `<p class="small" style="margin:8px 0 0">{횟수}, {내용}, {무결}은 학생마다 자동으로 바뀝니다. 칸을 비우면 그 내용은 가통에 나오지 않습니다.</p>` + PH.map(([a, b, t]) => `<label class="f" style="margin-top:8px">${t}<textarea rows="2" data-p="${a}.${b}">${esc(cfg[a][b])}</textarea></label>`).join('');
 $$('[data-p]').forEach(t => t.oninput = () => { const [a, b] = t.dataset.p.split('.'); cfg[a][b] = t.value; save(); render(); });
-$('#safes').innerHTML = SAFES.map(([k, t]) => `<div class="safe"><label><input type="checkbox" data-sf="${k}" ${cfg.safe[k].on ? 'checked' : ''}>${t}</label><textarea rows="3" data-st="${k}" aria-label="${t} 문구" ${cfg.safe[k].on ? '' : 'hidden'}>${esc(cfg.safe[k].t)}</textarea></div>`).join('');
+$('#safes').innerHTML = SAFES.map(([k, t]) => `<div class="safe"><label><input type="checkbox" data-sf="${k}" ${cfg.safe[k].on ? 'checked' : ''}>${t}</label><textarea rows="5" data-st="${k}" aria-label="${t} 문구" ${cfg.safe[k].on ? '' : 'hidden'}>${esc(cfg.safe[k].t)}</textarea></div>`).join('');
 $$('[data-sf]').forEach(c => c.onchange = () => { cfg.safe[c.dataset.sf].on = c.checked; $(`[data-st=${c.dataset.sf}]`).hidden = !c.checked; save(); preview(); });
 $$('[data-st]').forEach(t => t.oninput = () => { cfg.safe[t.dataset.st].t = t.value; save(); preview(); });
 $$('[role=tab]').forEach(t => t.onclick = () => $$('[role=tab]').forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); $('#' + x.getAttribute('aria-controls')).hidden = !on; }));
@@ -217,11 +226,13 @@ const cls = () => cfg.g && cfg.b ? `${cfg.g}학년 ${cfg.b}반 ` : '';
 run('#w-all', async () => down(await word(studs.map(docInd)), safeName(cls() + '개인가통 전체') + '.docx'));
 run('#w-one', async () => { const s = studs.find(x => x.key === cur); down(await word([docInd(s)]), safeName(`개인가통 ${s.num ?? ''} ${s.name}`) + '.docx'); });
 run('#w-zip', async () => { const z = new JSZip(); for (const s of studs) z.file(safeName(`${String(s.num ?? '').padStart(2, '0')} ${s.name}`) + '.docx', await word([docInd(s)])); down(await z.generateAsync({ type: 'blob' }), safeName(cls() + '개인가통 학생별') + '.zip'); });
-$('#w-copy').onclick = async () => {
-  const s = studs.find(x => x.key === cur), t = [cfg.indHello, ...letter(view(s)), cfg.indBye].filter(x => x.trim()).join('\n');
+const copy = (id, text) => $(id).onclick = async () => {
+  const t = text(), b = $(id), label = b.dataset.t ??= b.textContent;
   try { await navigator.clipboard.writeText(t); } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }
-  const b = $('#w-copy'); b.textContent = '복사했어요'; setTimeout(() => b.textContent = '이 학생 문구 복사', 1500);
+  b.textContent = '복사했어요'; setTimeout(() => b.textContent = label, 1500);
 };
+copy('#w-copy', () => [cfg.indHello, ...letter(view(studs.find(x => x.key === cur))), cfg.indBye].filter(x => x.trim()).join('\n'));
+copy('#w-copyall', () => allParts().join('\n\n'));
 run('#w-whole', async () => down(await word([docAll()]), safeName(cls() + '전체가통') + '.docx'));
 
 /* ---------- 가상 학생 ---------- */
